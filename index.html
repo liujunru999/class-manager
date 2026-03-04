@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 班级优化大师 · 永久保存+删除班级</title>
+    <!-- Font Awesome 5 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(135deg, #dfe9f3 0%, #c7ddf7 100%);
+            min-height: 100vh;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .dashboard {
+            max-width: 1600px;
+            width: 100%;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 56px;
+            padding: 28px 36px;
+            box-shadow: 0 30px 50px rgba(18, 45, 80, 0.25);
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+        h1 {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-weight: 600;
+            font-size: 2.2rem;
+            color: #10345e;
+            margin-bottom: 16px;
+        }
+        h1 i {
+            background: #ff9f4b;
+            padding: 16px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.8rem;
+            box-shadow: 0 8px 0 #b85e1a;
+        }
+        .class-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            background: white;
+            border-radius: 60px;
+            padding: 18px 28px;
+            margin-bottom: 25px;
+            align-items: center;
+            box-shadow: 0 8px 14px rgba(0,33,64,0.10);
+        }
+        .class-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ecf3fa;
+            padding: 6px 16px 6px 24px;
+            border-radius: 50px;
+        }
+        .class-selector label {
+            font-weight: 600;
+            color: #1f4b7a;
+        }
+        .class-selector select {
+            border: none;
+            background: white;
+            padding: 10px 24px 10px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #0a2c4e;
+            outline: 2px solid #c1d9f0;
+            cursor: pointer;
+            min-width: 200px;
+        }
+        .new-class-btn {
+            background: #52b788;
+            box-shadow: 0 5px 0 #2d6a4f;
+            padding: 10px 24px;
+        }
+        .delete-class-btn {
+            background: #f86b6b;
+            box-shadow: 0 5px 0 #b13d3d;
+            padding: 10px 24px;
+        }
+        .import-area {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 300px;
+        }
+        .import-area textarea {
+            border: 2px solid #c2d9f0;
+            border-radius: 28px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            background: #f5faff;
+            resize: vertical;
+            min-height: 70px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #3f8cff;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1f4c9e;
+            transition: 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1f4c9e;
+        }
+        button.secondary {
+            background: #ff9f4b;
+            box-shadow: 0 5px 0 #b6681f;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            background: rgba(255,255,255,0.6);
+            padding: 10px 18px;
+            border-radius: 80px;
+            backdrop-filter: blur(4px);
+            width: fit-content;
+        }
+        .tab-btn {
+            background: transparent;
+            color: #1e3d62;
+            box-shadow: none;
+            border-radius: 60px;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid transparent;
+        }
+        .tab-btn.active {
+            background: white;
+            color: #0f2f55;
+            box-shadow: 0 8px 16px rgba(0,60,130,0.15);
+            border-color: #3f8cff;
+        }
+        .tab-btn:active {
+            transform: none;
+        }
+        .tab-content {
+            display: block;
+            min-height: 500px;
+        }
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        /* 积分墙布局 */
+        .wall-layout {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+        .wall-left {
+            flex: 2.5;
+            min-width: 500px;
+            background: white;
+            border-radius: 48px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(28,55,94,0.15);
+        }
+        .wall-right {
+            flex: 1.2;
+            min-width: 280px;
+            background: white;
+            border-radius: 48px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(28,55,94,0.15);
+            display: flex;
+            flex-direction: column;
+        }
+        .search-box {
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 16px 24px;
+            border-radius: 60px;
+            border: 2px solid #bdd3eb;
+            font-size: 1.1rem;
+            background: #f5faff;
+        }
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding: 4px 2px;
+        }
+        .student-card {
+            background: #f6fafe;
+            border-radius: 30px;
+            padding: 18px 14px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .student-card.selected {
+            border-color: #3f8cff;
+            background: #dfebff;
+        }
+        .student-name {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #0e2c4f;
+        }
+        .student-points {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1f3a6e;
+            background: white;
+            border-radius: 60px;
+            text-align: center;
+        }
+        .point-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .point-actions button {
+            padding: 8px 0;
+            flex: 1;
+            box-shadow: 0 3px 0 #1f4c9e;
+            justify-content: center;
+        }
+        .minus {
+            background: #f86b6b;
+            box-shadow: 0 3px 0 #b13d3d;
+        }
+        .exchange-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .prize-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .prize-item {
+            background: #f4efe3;
+            border-radius: 28px;
+            padding: 16px 8px;
+            text-align: center;
+        }
+        .prize-item button {
+            width: 100%;
+            background: #4aa96c;
+            box-shadow: 0 4px 0 #1d6b38;
+        }
+        .prize-manager {
+            background: #f6f9ff;
+            border-radius: 40px;
+            padding: 20px;
+            margin-top: 16px;
+            border: 2px dashed #3f8cff;
+        }
+        .prize-manager.hidden {
+            display: none;
+        }
+        .manager-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .manager-row input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 30px;
+            border: 2px solid #bdd3eb;
+            font-size: 1rem;
+        }
+        .manager-row .cost-input {
+            width: 90px;
+            flex: 0 0 90px;
+        }
+        .manager-row button {
+            padding: 8px 16px;
+            box-shadow: 0 3px 0 #8f4b4b;
+            background: #f86b6b;
+        }
+        .add-prize-btn {
+            background: #52b788;
+            box-shadow: 0 4px 0 #2d6a4f;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .rank-list {
+            list-style: none;
+            max-height: 500px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 40px;
+            padding: 16px;
+        }
+        .rank-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-bottom: 1px solid #d0e2f2;
+            font-size: 1.2rem;
+        }
+        .wheel-container {
+            background: white;
+            border-radius: 60px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.2);
+            border: 8px solid white;
+        }
+        .student-selector {
+            margin: 20px 0;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #e9f0fe;
+            padding: 12px 24px;
+            border-radius: 60px;
+        }
+        .student-selector select {
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: 2px solid #bdd3eb;
+            font-size: 1.1rem;
+            min-width: 220px;
+        }
+        .spin-btn {
+            background: #b980c7;
+            box-shadow: 0 6px 0 #6d407c;
+            padding: 16px 48px;
+            font-size: 1.4rem;
+        }
+        .callout-box {
+            background: white;
+            border-radius: 60px;
+            padding: 48px;
+            text-align: center;
+        }
+        .callout-name {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #074078;
+            margin: 30px 0;
+        }
+        .log-panel {
+            background: white;
+            border-radius: 48px;
+            padding: 32px;
+        }
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .log-filters {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .log-filters select {
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: 2px solid #bdd3eb;
+            font-size: 1rem;
+        }
+        .export-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #f8fafd;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        .log-table th {
+            background: #e1edff;
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .log-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #d0e2f2;
+        }
+        .log-table tr:last-child td {
+            border-bottom: none;
+        }
+        .log-table .positive {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        .log-table .negative {
+            color: #c62828;
+            font-weight: 600;
+        }
+        .footer-note {
+            margin-top: 30px;
+            text-align: center;
+            color: #3b6085;
+        }
+        .save-indicator {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <h1>
+        <i class="fas fa-crown"></i> 班级优化大师 · 永久保存版
+        <span class="save-indicator"><i class="fas fa-save"></i> 自动保存</span>
+    </h1>
+    <!-- 班级管理条 (新增删除按钮) -->
+    <div class="class-bar">
+        <div class="class-selector">
+            <label><i class="fas fa-layer-group"></i> 班级</label>
+            <select id="classSelect"></select>
+        </div>
+        <button id="addClassBtn" class="new-class-btn"><i class="fas fa-plus"></i> 新增班级</button>
+        <button id="deleteClassBtn" class="delete-class-btn"><i class="fas fa-trash"></i> 删除班级</button>
+        <div class="import-area">
+            <textarea id="studentNamesInput" placeholder="学生姓名，一行一个&#10;例如：&#10;陈小星&#10;林笑笑">陈小星
+林笑笑
+江小鱼
+白小兔
+陆小果</textarea>
+            <div class="button-group">
+                <button id="importAppendBtn" class="secondary"><i class="fas fa-upload"></i> 追加</button>
+                <button id="importReplaceBtn"><i class="fas fa-redo-alt"></i> 替换</button>
+                <button id="addExampleBtn" class="secondary"><i class="fas fa-magic"></i> 示例</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 标签页导航 -->
+    <div class="tab-bar">
+        <button class="tab-btn active" data-tab="wall"><i class="fas fa-users"></i> 积分墙</button>
+        <button class="tab-btn" data-tab="rank"><i class="fas fa-trophy"></i> 积分排名</button>
+        <button class="tab-btn" data-tab="wheel"><i class="fas fa-cog"></i> 幸运转盘</button>
+        <button class="tab-btn" data-tab="callout"><i class="fas fa-random"></i> 点名</button>
+        <button class="tab-btn" data-tab="log"><i class="fas fa-history"></i> 积分记录</button>
+    </div>
+
+    <!-- 标签页内容 -->
+    <div class="tab-content">
+        <!-- 积分墙 -->
+        <div class="tab-pane active" id="tab-wall">
+            <div class="wall-layout">
+                <div class="wall-left">
+                    <div class="search-box">
+                        <input type="text" id="studentSearch" placeholder="🔍 搜索学生姓名...">
+                    </div>
+                    <div class="student-grid" id="studentListContainer"></div>
+                    <div class="selected-hint" id="selectedHintWall" style="margin-top:20px; background:#e2efff; border-radius:40px; padding:14px;"></div>
+                </div>
+                <div class="wall-right">
+                    <div class="exchange-header">
+                        <h3><i class="fas fa-gift"></i> 积分兑换</h3>
+                        <button id="managePrizesBtn" class="secondary" style="padding:8px 16px;"><i class="fas fa-edit"></i> 管理</button>
+                    </div>
+                    <div class="prize-grid" id="prizeList"></div>
+                    <div id="exchangeMessage" style="margin-top:12px;"></div>
+                    <div id="prizeManager" class="prize-manager hidden">
+                        <h4 style="margin-bottom:16px;">编辑奖品</h4>
+                        <div id="managerRows"></div>
+                        <button id="addPrizeRowBtn" class="add-prize-btn"><i class="fas fa-plus"></i> 新增奖品</button>
+                        <div style="display: flex; gap:10px; margin-top:16px;">
+                            <button id="savePrizesBtn" style="flex:1;"><i class="fas fa-save"></i> 保存</button>
+                            <button id="cancelPrizesBtn" class="secondary" style="flex:1;">取消</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 积分排名 -->
+        <div class="tab-pane" id="tab-rank">
+            <div style="background:white; border-radius:48px; padding:32px;">
+                <h2 style="margin-bottom:24px;"><i class="fas fa-list-ol"></i> 当前班级积分榜</h2>
+                <ul class="rank-list" id="rankList"></ul>
+            </div>
+        </div>
+        <!-- 幸运转盘 -->
+        <div class="tab-pane" id="tab-wheel">
+            <div class="wheel-container">
+                <canvas id="wheelCanvas" width="280" height="280"></canvas>
+                <div class="student-selector">
+                    <span><i class="fas fa-user-graduate"></i> 抽奖学生：</span>
+                    <select id="wheelStudentSelect"></select>
+                </div>
+                <div class="spin-cost">⚡ 抽一次消耗 10 积分</div>
+                <button class="spin-btn" id="spinButton"><i class="fas fa-sync-alt"></i> 旋转抽奖</button>
+                <div id="spinResult" style="font-size:1.2rem; margin:16px;"></div>
+            </div>
+        </div>
+        <!-- 点名 -->
+        <div class="tab-pane" id="tab-callout">
+            <div class="callout-box">
+                <h2><i class="fas fa-address-card"></i> 随机点名器</h2>
+                <div class="callout-name" id="calloutDisplay">✨</div>
+                <button id="calloutBtn" class="secondary" style="font-size:2rem; padding:24px 60px;"><i class="fas fa-shuffle"></i> 点你！</button>
+            </div>
+        </div>
+        <!-- 积分记录页 -->
+        <div class="tab-pane" id="tab-log">
+            <div class="log-panel">
+                <div class="log-header">
+                    <h3><i class="fas fa-history"></i> 积分变动记录</h3>
+                    <div class="log-filters">
+                        <label for="logStudentFilter">学生筛选：</label>
+                        <select id="logStudentFilter">
+                            <option value="all">全部学生</option>
+                        </select>
+                    </div>
+                    <div class="export-buttons">
+                        <button id="exportLogBtn" class="secondary"><i class="fas fa-download"></i> 导出记录(CSV)</button>
+                        <button id="exportRosterBtn"><i class="fas fa-file-csv"></i> 导出积分表(CSV)</button>
+                    </div>
+                </div>
+                <div style="max-height:500px; overflow-y:auto;">
+                    <table class="log-table" id="logTable">
+                        <thead>
+                            <tr><th>时间</th><th>学生</th><th>变动</th><th>原因</th><th>剩余积分</th></tr>
+                        </thead>
+                        <tbody id="logTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">⭐ 所有数据自动保存 · 新增删除班级功能</div>
+</div>
+
+<script>
+(function() {
+    // ========== 转盘奖项配置 ==========
+    const wheelPrizes = [
+        { label: "谢谢", change: 0,   prob: 0.64, color: "#b0c0d0" },
+        { label: "龙🐉", change: 100, prob: 0.01, color: "#f7c35c" },
+        { label: "酸妞", change: 5,   prob: 0.05, color: "#e5989b" },
+        { label: "橡皮", change: 3,   prob: 0.10, color: "#a2d6f9" },
+        { label: "卡子", change: 2,   prob: 0.10, color: "#c5a1d1" },
+        { label: "金豆", change: 10,  prob: 0.10, color: "#f7d86c" }
+    ];
+
+    // 奖品库 (可编辑，全局)
+    let prizes = [
+        { name: "🧸 毛绒公仔", cost: 50 },
+        { name: "🍭 棒棒糖", cost: 8 },
+        { name: "📚 绘本", cost: 30 },
+        { name: "✏️ 文具套装", cost: 20 },
+        { name: "🎫 表扬信", cost: 5 },
+        { name: "🪀 解压玩具", cost: 15 }
+    ];
+
+    // 多班级数据
+    let classes = [];
+    let currentClassId = null;
+
+    // 独立选中
+    let wallSelectedId = null;
+    let wheelSelectedId = null;
+    let filterText = '';
+
+    // 生成ID
+    function generateId() { return Date.now() + '-' + Math.random().toString(36).substr(2, 8); }
+
+    // ========== 本地存储 ==========
+    const STORAGE_KEY = 'class_master_data';
+
+    function loadFromStorage() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                classes = data.classes || [];
+                prizes = data.prizes || prizes; // 奖品库也保存
+                // 确保每个班级都有logs数组
+                classes.forEach(cls => {
+                    if (!cls.logs) cls.logs = [];
+                });
+                if (classes.length > 0) {
+                    currentClassId = data.currentClassId || classes[0].id;
+                } else {
+                    // 无数据，初始化默认班级
+                    initDefaultClass();
+                }
+            } catch (e) {
+                console.warn('读取存储失败，使用默认数据');
+                initDefaultClass();
+            }
+        } else {
+            initDefaultClass();
+        }
+        // 确保选中ID有效
+        const students = currentStudents();
+        if (students.length > 0) {
+            if (!wallSelectedId || !students.find(s => s.id === wallSelectedId)) {
+                wallSelectedId = students[0].id;
+            }
+            if (!wheelSelectedId || !students.find(s => s.id === wheelSelectedId)) {
+                wheelSelectedId = students[0].id;
+            }
+        } else {
+            wallSelectedId = null;
+            wheelSelectedId = null;
+        }
+    }
+
+    function saveToStorage() {
+        const data = {
+            classes: classes,
+            prizes: prizes,
+            currentClassId: currentClassId
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // 初始化默认班级 (仅在无数据时调用)
+    function initDefaultClass() {
+        const id = generateId();
+        const students = [
+            { id: generateId(), name: '陈小星', points: 34 },
+            { id: generateId(), name: '林笑笑', points: 27 },
+            { id: generateId(), name: '江小鱼', points: 45 },
+            { id: generateId(), name: '白小兔', points: 18 },
+            { id: generateId(), name: '陆小果', points: 22 }
+        ];
+        classes = [{
+            id: id,
+            name: '火箭班',
+            students: students,
+            logs: []
+        }];
+        currentClassId = id;
+    }
+
+    // 加载数据
+    loadFromStorage();
+
+    // ========== 辅助函数 ==========
+    function getCurrentClass() {
+        return classes.find(c => c.id === currentClassId) || null;
+    }
+    function currentStudents() {
+        const cls = getCurrentClass();
+        return cls ? cls.students : [];
+    }
+    function currentLogs() {
+        const cls = getCurrentClass();
+        return cls ? cls.logs : [];
+    }
+
+    // 添加日志
+    function addLog(studentId, delta, reason) {
+        const cls = getCurrentClass();
+        if (!cls) return;
+        const student = cls.students.find(s => s.id === studentId);
+        if (!student) return;
+        const log = {
+            timestamp: new Date().toLocaleString('zh-CN', { hour12: false }),
+            studentId: student.id,
+            studentName: student.name,
+            delta: delta,
+            reason: reason,
+            balance: student.points
+        };
+        cls.logs.unshift(log);
+        saveToStorage(); // 每次修改保存
+    }
+
+    // 过滤学生
+    function filteredStudents() {
+        const all = currentStudents();
+        if (!filterText) return all;
+        return all.filter(s => s.name.toLowerCase().includes(filterText.toLowerCase()));
+    }
+
+    // ========== 渲染 ==========
+    function renderAll() {
+        renderClassSelect();
+        renderStudents();
+        renderRank();
+        renderPrizes();
+        renderWheelSelector();
+        renderLogTable();
+        drawWheel(currentRotation);
+    }
+
+    function renderClassSelect() {
+        const sel = document.getElementById('classSelect');
+        let opts = '';
+        classes.forEach(c => opts += `<option value="${c.id}" ${c.id===currentClassId?'selected':''}>${escapeHtml(c.name)} (${c.students.length}人)</option>`);
+        sel.innerHTML = opts;
+    }
+
+    // 积分墙网格
+    function renderStudents() {
+        const container = document.getElementById('studentListContainer');
+        const hint = document.getElementById('selectedHintWall');
+        const filtered = filteredStudents();
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<div style="grid-column:1/-1; padding:40px; text-align:center;">👀 没有匹配的学生</div>';
+        } else {
+            let html = '';
+            filtered.forEach(s => {
+                const selClass = (wallSelectedId === s.id) ? 'selected' : '';
+                html += `
+                    <div class="student-card ${selClass}" data-id="${s.id}">
+                        <div class="student-name"><i class="fas fa-user"></i> ${escapeHtml(s.name)}</div>
+                        <div class="student-points">${s.points}</div>
+                        <div class="point-actions">
+                            <button class="minus" data-id="${s.id}" data-delta="-1"><i class="fas fa-minus"></i></button>
+                            <button data-id="${s.id}" data-delta="1"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        const wallSelected = currentStudents().find(s => s.id === wallSelectedId);
+        hint.innerHTML = wallSelected ? `✅ 当前选中：<strong>${escapeHtml(wallSelected.name)}</strong> (积分 ${wallSelected.points})` : '👤 未选中学生，点击卡片选中';
+
+        document.querySelectorAll('#studentListContainer .student-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const id = card.dataset.id;
+                wallSelectedId = id;
+                renderStudents();
+                renderPrizes();
+            });
+        });
+        document.querySelectorAll('#studentListContainer .point-actions button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.dataset.id;
+                const delta = parseInt(btn.dataset.delta, 10);
+                changeStudentPoints(id, delta, '手动调整');
+            });
+        });
+    }
+
+    // 修改积分 (带日志)
+    function changeStudentPoints(id, delta, reason) {
+        const students = currentStudents();
+        const s = students.find(s => s.id === id);
+        if (s) {
+            s.points = (s.points || 0) + delta;
+            addLog(s.id, delta, reason);
+            renderAll();
+        }
+    }
+
+    // 排名
+    function renderRank() {
+        const students = currentStudents();
+        const sorted = [...students].sort((a,b) => b.points - a.points);
+        const ul = document.getElementById('rankList');
+        if (sorted.length === 0) { ul.innerHTML = '<li>暂无数据</li>'; return; }
+        let html = '';
+        sorted.slice(0,15).forEach((s,i) => {
+            html += `<li><span>${i+1}. ${escapeHtml(s.name)}</span> <span class="rank-points">${s.points} 分</span></li>`;
+        });
+        ul.innerHTML = html;
+    }
+
+    // 兑换奖品
+    function renderPrizes() {
+        const container = document.getElementById('prizeList');
+        let html = '';
+        prizes.forEach((p, index) => {
+            html += `<div class="prize-item">
+                <div class="prize-name">${escapeHtml(p.name)}</div>
+                <div class="prize-cost">${p.cost} 分</div>
+                <button class="exchange-btn" data-index="${index}" data-name="${p.name}" data-cost="${p.cost}">兑换</button>
+            </div>`;
+        });
+        container.innerHTML = html;
+        document.querySelectorAll('.exchange-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cost = parseInt(btn.dataset.cost, 10);
+                const pname = btn.dataset.name;
+                if (!wallSelectedId) {
+                    document.getElementById('exchangeMessage').innerText = '⚠️ 请先在积分墙选中学生';
+                    return;
+                }
+                const student = currentStudents().find(s => s.id === wallSelectedId);
+                if (!student) return;
+                if (student.points < cost) {
+                    document.getElementById('exchangeMessage').innerHTML = `❌ ${student.name}积分不足 (需${cost})`;
+                    return;
+                }
+                student.points -= cost;
+                addLog(student.id, -cost, `兑换：${pname}`);
+                document.getElementById('exchangeMessage').innerHTML = `✅ ${student.name} 兑换了“${pname}”`;
+                renderAll();
+            });
+        });
+    }
+
+    // 转盘下拉
+    function renderWheelSelector() {
+        const select = document.getElementById('wheelStudentSelect');
+        const students = currentStudents();
+        if (students.length === 0) {
+            select.innerHTML = '<option value="">无学生</option>';
+            wheelSelectedId = null;
+            return;
+        }
+        let options = '';
+        students.forEach(s => {
+            options += `<option value="${s.id}" ${s.id === wheelSelectedId ? 'selected' : ''}>${escapeHtml(s.name)} (${s.points}分)</option>`;
+        });
+        select.innerHTML = options;
+        if (!wheelSelectedId || !students.find(s => s.id === wheelSelectedId)) {
+            wheelSelectedId = students[0]?.id || null;
+        }
+        if (wheelSelectedId) select.value = wheelSelectedId;
+    }
+
+    // 转盘绘制
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentRotation = 0.0;
+    let isSpinning = false;
+    let animFrame = null;
+    const sectorCount = 6;
+    const angleStep = (2 * Math.PI) / sectorCount;
+
+    function drawWheel(rotation) {
+        const w = 280, h = 280, cx = 140, cy = 140, r = 120;
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < sectorCount; i++) {
+            const start = i * angleStep + rotation;
+            const end = start + angleStep;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, start, end);
+            ctx.closePath();
+            ctx.fillStyle = wheelPrizes[i].color;
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.save();
+            ctx.translate(cx, cy);
+            const mid = start + angleStep/2;
+            ctx.rotate(mid);
+            ctx.fillStyle = '#1f2e4a';
+            ctx.font = 'bold 14px "Segoe UI"';
+            ctx.textAlign = 'center';
+            ctx.fillText(wheelPrizes[i].label, 70, 8);
+            ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, 20, 0, 2*Math.PI);
+        ctx.fillStyle = '#fdebb3';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#aa6f3c';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, 15);
+        ctx.lineTo(cx, 5);
+        ctx.lineTo(cx + 14, 15);
+        ctx.fillStyle = '#db3d3d';
+        ctx.fill();
+    }
+
+    function drawPrizeIndex() {
+        const r = Math.random();
+        let cum = 0;
+        for (let i = 0; i < wheelPrizes.length; i++) {
+            cum += wheelPrizes[i].prob;
+            if (r < cum) return i;
+        }
+        return 0;
+    }
+
+    function spinWheel() {
+        if (isSpinning) return;
+        const students = currentStudents();
+        const student = students.find(s => s.id === wheelSelectedId);
+        if (!wheelSelectedId || !student) {
+            document.getElementById('spinResult').innerText = '⚠️ 请从下拉框选择学生';
+            return;
+        }
+        if (student.points < 10) {
+            document.getElementById('spinResult').innerText = `❌ ${student.name}积分不足10 (当前${student.points})`;
+            return;
+        }
+        student.points -= 10;
+        addLog(student.id, -10, '抽奖消耗');
+        renderAll();
+
+        const targetIdx = drawPrizeIndex();
+        const sectorCenter = targetIdx * angleStep + angleStep/2;
+        let targetRotation = (3*Math.PI/2 - sectorCenter) % (2*Math.PI);
+        if (targetRotation < 0) targetRotation += 2*Math.PI;
+
+        const delta = (targetRotation - currentRotation + 2*Math.PI) % (2*Math.PI);
+        const fullTurns = 4 * 2*Math.PI;
+        const targetTotal = currentRotation + fullTurns + delta;
+
+        isSpinning = true;
+        document.getElementById('spinButton').disabled = true;
+        const startTime = performance.now();
+        const duration = 1800;
+
+        function animate(now) {
+            const elapsed = now - startTime;
+            let prog = Math.min(elapsed / duration, 1);
+            const ease = 1 - Math.pow(1 - prog, 3);
+            const currentTotal = currentRotation + fullTurns * ease + delta * ease;
+            currentRotation = currentTotal % (2*Math.PI);
+            drawWheel(currentRotation);
+            if (prog < 1) {
+                animFrame = requestAnimationFrame(animate);
+            } else {
+                currentRotation = targetRotation;
+                drawWheel(currentRotation);
+                isSpinning = false;
+                document.getElementById('spinButton').disabled = false;
+                const prize = wheelPrizes[targetIdx];
+                document.getElementById('spinResult').innerHTML = `✨ 抽中 “${prize.label}”  (无积分变动)`;
+            }
+        }
+        animFrame = requestAnimationFrame(animate);
+    }
+
+    // 点名
+    function calloutRandom() {
+        const students = currentStudents();
+        if (students.length === 0) {
+            document.getElementById('calloutDisplay').innerText = '😕 班级无学生';
+            return;
+        }
+        const rand = Math.floor(Math.random() * students.length);
+        document.getElementById('calloutDisplay').innerText = students[rand].name;
+    }
+
+    // 导入学生
+    function importToCurrentClass(nameArray, replace) {
+        const cls = getCurrentClass();
+        if (!cls) return;
+        let arr = replace ? [] : cls.students.slice();
+        nameArray.forEach(n => {
+            const t = n.trim();
+            if (t) {
+                const newId = generateId();
+                arr.push({ id: newId, name: t, points: 10 });
+                // 可以添加一条导入日志？但通常不需要，跳过
+            }
+        });
+        cls.students = arr;
+
+        if (arr.length > 0) {
+            if (!wallSelectedId || !arr.find(s => s.id === wallSelectedId)) {
+                wallSelectedId = arr[0].id;
+            }
+            if (!wheelSelectedId || !arr.find(s => s.id === wheelSelectedId)) {
+                wheelSelectedId = arr[0].id;
+            }
+        } else {
+            wallSelectedId = null;
+            wheelSelectedId = null;
+        }
+        saveToStorage();
+        renderAll();
+    }
+
+    function getNamesFromInput() {
+        const ta = document.getElementById('studentNamesInput');
+        return ta.value.split('\n').filter(l => l.trim() !== '');
+    }
+
+    function escapeHtml(unsafe) {
+        return unsafe.replace(/[&<>"]/g, m => {
+            if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return '&quot;';
+        });
+    }
+
+    // 积分记录页渲染
+    function renderLogTable() {
+        const filterStudentId = document.getElementById('logStudentFilter').value;
+        const logs = currentLogs();
+        let filteredLogs = logs;
+        if (filterStudentId !== 'all') {
+            filteredLogs = logs.filter(log => log.studentId === filterStudentId);
+        }
+
+        const tbody = document.getElementById('logTableBody');
+        if (filteredLogs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:40px;">暂无记录</td></tr>';
+        } else {
+            let html = '';
+            filteredLogs.forEach(log => {
+                const deltaClass = log.delta > 0 ? 'positive' : (log.delta < 0 ? 'negative' : '');
+                const deltaSign = log.delta > 0 ? '+' : '';
+                html += `<tr>
+                    <td>${log.timestamp}</td>
+                    <td>${escapeHtml(log.studentName)}</td>
+                    <td class="${deltaClass}">${deltaSign}${log.delta}</td>
+                    <td>${escapeHtml(log.reason)}</td>
+                    <td>${log.balance}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // 更新筛选下拉选项
+        const students = currentStudents();
+        const filterSelect = document.getElementById('logStudentFilter');
+        let options = '<option value="all">全部学生</option>';
+        students.forEach(s => {
+            options += `<option value="${s.id}" ${s.id === filterStudentId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`;
+        });
+        filterSelect.innerHTML = options;
+    }
+
+    // 导出积分表 CSV
+    function exportRoster() {
+        const students = currentStudents();
+        const rows = [['姓名', '积分']];
+        students.forEach(s => rows.push([s.name, s.points]));
+        const csv = rows.map(row => row.join(',')).join('\n');
+        downloadCSV(csv, `班级_${getCurrentClass().name}_积分表.csv`);
+    }
+
+    // 导出记录 CSV
+    function exportLog() {
+        const logs = currentLogs();
+        const rows = [['时间', '学生', '变动', '原因', '剩余积分']];
+        logs.forEach(log => {
+            rows.push([log.timestamp, log.studentName, log.delta, log.reason, log.balance]);
+        });
+        const csv = rows.map(row => row.join(',')).join('\n');
+        downloadCSV(csv, `班级_${getCurrentClass().name}_积分记录.csv`);
+    }
+
+    function downloadCSV(csv, filename) {
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+    }
+
+    // 奖品管理
+    const managerPanel = document.getElementById('prizeManager');
+    const managerRows = document.getElementById('managerRows');
+    let editingPrizes = [];
+
+    function openPrizeManager() {
+        editingPrizes = prizes.map(p => ({ name: p.name, cost: p.cost }));
+        renderManagerRows();
+        managerPanel.classList.remove('hidden');
+    }
+
+    function closePrizeManager() {
+        managerPanel.classList.add('hidden');
+    }
+
+    function renderManagerRows() {
+        let html = '';
+        editingPrizes.forEach((p, idx) => {
+            html += `
+                <div class="manager-row" data-index="${idx}">
+                    <input type="text" class="prize-name-input" value="${escapeHtml(p.name)}" placeholder="奖品名称">
+                    <input type="number" class="cost-input" value="${p.cost}" placeholder="积分" min="0" step="1">
+                    <button class="delete-prize-btn" data-index="${idx}"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+        });
+        managerRows.innerHTML = html;
+        document.querySelectorAll('.delete-prize-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = btn.dataset.index;
+                editingPrizes.splice(idx, 1);
+                renderManagerRows();
+            });
+        });
+        document.querySelectorAll('.manager-row').forEach(row => {
+            const idx = row.dataset.index;
+            const nameInput = row.querySelector('.prize-name-input');
+            const costInput = row.querySelector('.cost-input');
+            nameInput.addEventListener('input', () => {
+                editingPrizes[idx].name = nameInput.value;
+            });
+            costInput.addEventListener('input', () => {
+                editingPrizes[idx].cost = parseInt(costInput.value) || 0;
+            });
+        });
+    }
+
+    function savePrizes() {
+        prizes = editingPrizes.filter(p => p.name.trim() !== '');
+        closePrizeManager();
+        saveToStorage(); // 奖品库改变，保存
+        renderPrizes();
+    }
+
+    function addPrizeRow() {
+        editingPrizes.push({ name: '', cost: 0 });
+        renderManagerRows();
+    }
+
+    // 删除班级功能
+    function deleteCurrentClass() {
+        if (classes.length <= 1) {
+            alert('至少保留一个班级，无法删除');
+            return;
+        }
+        const current = getCurrentClass();
+        if (!current) return;
+        if (!confirm(`确定要删除班级“${current.name}”吗？所有学生和记录将永久消失。`)) return;
+
+        // 从数组中移除
+        classes = classes.filter(c => c.id !== currentClassId);
+        // 切换到第一个班级
+        currentClassId = classes[0].id;
+        // 重置选中
+        const students = currentStudents();
+        wallSelectedId = students.length ? students[0].id : null;
+        wheelSelectedId = students.length ? students[0].id : null;
+        filterText = '';
+        document.getElementById('studentSearch').value = '';
+        saveToStorage();
+        renderAll();
+        drawWheel(currentRotation);
+    }
+
+    // 标签切换
+    function setupTabs() {
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panes = document.querySelectorAll('.tab-pane');
+        tabs.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                tabs.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                panes.forEach(p => p.classList.remove('active'));
+                document.getElementById(`tab-${target}`).classList.add('active');
+                if (target === 'wheel') {
+                    drawWheel(currentRotation);
+                    renderWheelSelector();
+                }
+                if (target === 'callout') {
+                    document.getElementById('calloutDisplay').innerText = '✨';
+                }
+                if (target === 'log') {
+                    renderLogTable();
+                }
+            });
+        });
+    }
+
+    // 初始化事件
+    window.addEventListener('load', () => {
+        renderAll();
+        drawWheel(currentRotation);
+        setupTabs();
+
+        document.getElementById('classSelect').addEventListener('change', (e) => {
+            currentClassId = e.target.value;
+            const students = currentStudents();
+            wallSelectedId = students.length ? students[0].id : null;
+            wheelSelectedId = students.length ? students[0].id : null;
+            filterText = '';
+            document.getElementById('studentSearch').value = '';
+            renderAll();
+            drawWheel(currentRotation);
+            saveToStorage(); // 切换班级时也保存一下当前状态（其实没必要，但安全）
+        });
+
+        document.getElementById('addClassBtn').addEventListener('click', () => {
+            const name = prompt('新班级名称', '新班级');
+            if (name) {
+                const newId = generateId();
+                classes.push({ id: newId, name, students: [], logs: [] });
+                currentClassId = newId;
+                wallSelectedId = null;
+                wheelSelectedId = null;
+                saveToStorage();
+                renderAll();
+                drawWheel(currentRotation);
+            }
+        });
+
+        // 删除班级按钮
+        document.getElementById('deleteClassBtn').addEventListener('click', deleteCurrentClass);
+
+        document.getElementById('importAppendBtn').addEventListener('click', () => {
+            const names = getNamesFromInput();
+            if (names.length) importToCurrentClass(names, false);
+        });
+        document.getElementById('importReplaceBtn').addEventListener('click', () => {
+            const names = getNamesFromInput();
+            if (names.length) importToCurrentClass(names, true);
+        });
+        document.getElementById('addExampleBtn').addEventListener('click', () => {
+            importToCurrentClass(['李书瑶', '王希希', '赵小包', '周跳跳'], true);
+        });
+
+        document.getElementById('studentSearch').addEventListener('input', (e) => {
+            filterText = e.target.value;
+            renderStudents();
+        });
+
+        document.getElementById('spinButton').addEventListener('click', spinWheel);
+        document.getElementById('calloutBtn').addEventListener('click', calloutRandom);
+        document.getElementById('wheelStudentSelect').addEventListener('change', (e) => {
+            wheelSelectedId = e.target.value;
+        });
+
+        // 奖品管理
+        document.getElementById('managePrizesBtn').addEventListener('click', openPrizeManager);
+        document.getElementById('addPrizeRowBtn').addEventListener('click', addPrizeRow);
+        document.getElementById('savePrizesBtn').addEventListener('click', savePrizes);
+        document.getElementById('cancelPrizesBtn').addEventListener('click', closePrizeManager);
+
+        // 记录页筛选
+        document.getElementById('logStudentFilter').addEventListener('change', renderLogTable);
+        // 导出
+        document.getElementById('exportLogBtn').addEventListener('click', exportLog);
+        document.getElementById('exportRosterBtn').addEventListener('click', exportRoster);
+    });
+})();
+</script>
+</body>
+</html>
